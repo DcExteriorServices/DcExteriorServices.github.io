@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DC Exterior Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dark: #8B6914;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --dark2: #1A1A1A;
+    --dark3: #222222;
+    --white: #F5F0E8;
+    --gray: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── EDIT MODE ── */
+  body.edit-mode [contenteditable] {
+    outline: 1px dashed var(--gold);
+    background: rgba(201,168,76,0.05);
+    border-radius: 4px;
+    cursor: text;
+    min-width: 20px;
+    display: inline-block;
+  }
+  body.edit-mode [contenteditable]:focus { outline: 2px solid var(--gold); background: rgba(201,168,76,0.1); }
+
+  #edit-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    background: var(--gold); color: var(--black);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 24px; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 600;
+    transform: translateY(-100%); transition: transform .3s ease;
+  }
+  #edit-bar.visible { transform: translateY(0); }
+  #edit-bar button {
+    background: var(--black); color: var(--gold);
+    border: none; padding: 6px 16px; border-radius: 4px; font-weight: 600; font-size: 12px; cursor: pointer;
+    transition: opacity .2s;
+  }
+  #edit-bar button:hover { opacity: .8; }
+  #edit-toggle {
+    position: fixed; bottom: 28px; right: 28px; z-index: 9998;
+    background: var(--gold); color: var(--black);
+    border: none; padding: 12px 22px; border-radius: 40px;
+    font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 13px;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(201,168,76,.4);
+    transition: all .3s ease;
+  }
+  #edit-toggle:hover { transform: scale(1.05); box-shadow: 0 6px 28px rgba(201,168,76,.6); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 60px;
+    background: linear-gradient(180deg, rgba(10,10,10,.95) 0%, transparent 100%);
+    transition: background .3s;
+  }
+  nav.scrolled { background: rgba(10,10,10,.97); border-bottom: 1px solid rgba(201,168,76,.15); }
+  .nav-logo { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+  .nav-logo-icon { width: 42px; height: 42px; }
+  .nav-logo-text { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; letter-spacing: 2px; color: var(--gold); line-height: 1.2; }
+  .nav-logo-sub { font-size: 9px; letter-spacing: 3px; color: var(--gold); opacity: .7; font-family: 'Montserrat', sans-serif; font-weight: 400; }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a { color: var(--white); text-decoration: none; font-size: 11px; letter-spacing: 2.5px; font-weight: 500; opacity: .8; transition: opacity .2s, color .2s; }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; text-align: center;
+    padding: 140px 40px 80px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1800&auto=format&fit=crop') center/cover no-repeat;
+    filter: brightness(.25) saturate(.6);
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(10,10,10,0.2) 0%, rgba(10,10,10,0.85) 70%);
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 860px; }
+  .hero-monogram { width: 160px; height: 160px; margin: 0 auto 36px; animation: fadeUp .9s ease both; }
+  .hero-tagline {
+    font-size: 11px; letter-spacing: 5px; color: var(--gold); font-weight: 500; margin-bottom: 20px;
+    animation: fadeUp .9s .15s ease both;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(44px, 8vw, 90px);
+    font-weight: 300; line-height: 1.0; color: var(--white); margin-bottom: 10px;
+    animation: fadeUp .9s .25s ease both;
+  }
+  .hero-title span { color: var(--gold); font-style: italic; }
+  .hero-subtitle {
+    font-size: 10px; letter-spacing: 6px; color: var(--white); opacity: .5; margin-bottom: 40px;
+    animation: fadeUp .9s .35s ease both;
+  }
+  .hero-divider {
+    width: 60px; height: 1px; background: var(--gold); margin: 0 auto 40px;
+    animation: fadeUp .9s .4s ease both;
+  }
+  .hero-desc {
+    font-size: 14px; line-height: 1.9; color: var(--white); opacity: .7; max-width: 540px; margin: 0 auto 48px;
+    animation: fadeUp .9s .45s ease both;
+  }
+  .hero-btns { display: flex; gap: 16px; justify-content: center; animation: fadeUp .9s .55s ease both; }
+  .btn-gold {
+    background: var(--gold); color: var(--black); padding: 15px 36px;
+    font-size: 11px; letter-spacing: 2.5px; font-weight: 700; text-decoration: none;
+    transition: all .3s; border: none; cursor: pointer;
+  }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: var(--gold); padding: 14px 35px;
+    font-size: 11px; letter-spacing: 2.5px; font-weight: 600; text-decoration: none;
+    border: 1px solid rgba(201,168,76,.5); transition: all .3s; cursor: pointer;
+  }
+  .btn-outline:hover { border-color: var(--gold); background: rgba(201,168,76,.07); }
+  .hero-scroll {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-size: 9px; letter-spacing: 3px; color: var(--gold); opacity: .6;
+    animation: fadeUp 1s .8s ease both;
+  }
+  .hero-scroll::after {
+    content: ''; display: block; width: 1px; height: 40px;
+    background: linear-gradient(180deg, var(--gold) 0%, transparent 100%);
+    animation: scrollLine 1.8s ease-in-out infinite;
+  }
+
+  /* ── SECTION WRAPPER ── */
+  section { padding: 110px 60px; }
+  .section-label {
+    font-size: 10px; letter-spacing: 5px; color: var(--gold); font-weight: 600; margin-bottom: 16px; text-align: center;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(34px, 5vw, 56px);
+    font-weight: 300; text-align: center; line-height: 1.1; margin-bottom: 16px;
+  }
+  .section-title span { color: var(--gold); font-style: italic; }
+  .section-line {
+    width: 50px; height: 1px; background: var(--gold); margin: 0 auto 60px; opacity: .6;
+  }
+
+  /* ── SERVICES ── */
+  #services { background: var(--dark); }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2px; max-width: 1200px; margin: 0 auto;
+  }
+  .service-card {
+    background: var(--dark2); padding: 50px 36px; text-align: center;
+    border-top: 3px solid transparent; transition: all .35s ease; position: relative; overflow: hidden;
+  }
+  .service-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+    transform: scaleX(0); transition: transform .35s ease;
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover { background: var(--dark3); transform: translateY(-4px); }
+  .service-icon { font-size: 38px; margin-bottom: 20px; display: block; }
+  .service-name {
+    font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 500; color: var(--white);
+    margin-bottom: 12px; letter-spacing: 1px;
+  }
+  .service-desc { font-size: 12px; line-height: 1.8; color: var(--gray); margin-bottom: 28px; }
+  .service-prices { border-top: 1px solid rgba(201,168,76,.2); padding-top: 22px; }
+  .price-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-size: 13px;
+  }
+  .price-label { color: var(--white); opacity: .75; }
+  .price-amount { color: var(--gold); font-weight: 600; font-family: 'Cormorant Garamond', serif; font-size: 20px; }
+
+  /* ── WHY US ── */
+  #why { background: var(--black); }
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; max-width: 1000px; margin: 0 auto; }
+  .why-item { text-align: center; }
+  .why-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 64px; font-weight: 300; color: var(--gold);
+    opacity: .25; line-height: 1; margin-bottom: -10px;
+  }
+  .why-title { font-size: 13px; letter-spacing: 2px; font-weight: 600; color: var(--white); margin-bottom: 10px; }
+  .why-text { font-size: 12px; color: var(--gray); line-height: 1.8; }
+
+  /* ── GALLERY ── */
+  #gallery { background: var(--dark); padding-bottom: 0; }
+  .gallery-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 260px 260px;
+    gap: 3px; max-width: 100%; margin-top: 0;
+  }
+  .gallery-item {
+    overflow: hidden; position: relative; cursor: pointer;
+  }
+  .gallery-item:first-child { grid-column: span 2; grid-row: span 2; }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease, filter .4s ease; filter: saturate(.7) brightness(.85); }
+  .gallery-item:hover img { transform: scale(1.06); filter: saturate(1) brightness(1); }
+  .gallery-overlay {
+    position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(10,10,10,.7) 100%);
+    display: flex; align-items: flex-end; padding: 20px; opacity: 0; transition: opacity .3s;
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+  .gallery-overlay span { font-size: 11px; letter-spacing: 2px; color: var(--gold); font-weight: 600; }
+
+  /* ── TESTIMONIALS ── */
+  #reviews { background: var(--black); }
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; max-width: 1100px; margin: 0 auto; }
+  .review-card {
+    background: var(--dark2); padding: 36px; border-left: 3px solid var(--gold); transition: transform .3s;
+  }
+  .review-card:hover { transform: translateY(-4px); }
+  .review-stars { color: var(--gold); font-size: 14px; letter-spacing: 2px; margin-bottom: 16px; }
+  .review-text { font-size: 13px; line-height: 1.9; color: var(--white); opacity: .8; margin-bottom: 20px; font-style: italic; }
+  .review-author { font-size: 11px; letter-spacing: 2px; color: var(--gold); font-weight: 600; }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--dark); }
+  .contact-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; max-width: 1100px; margin: 0 auto; align-items: start; }
+  .contact-info h3 { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; margin-bottom: 24px; }
+  .contact-info p { font-size: 13px; line-height: 1.9; color: var(--gray); margin-bottom: 36px; }
+  .contact-item { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .contact-icon { width: 40px; height: 40px; background: rgba(201,168,76,.1); border: 1px solid rgba(201,168,76,.3); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .contact-detail { font-size: 13px; color: var(--white); }
+  .contact-detail span { display: block; font-size: 10px; letter-spacing: 2px; color: var(--gold); margin-bottom: 4px; }
+  .contact-form { display: flex; flex-direction: column; gap: 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  .form-group label { font-size: 10px; letter-spacing: 2px; color: var(--gold); font-weight: 600; }
+  .form-group input, .form-group textarea, .form-group select {
+    background: var(--dark3); border: 1px solid rgba(201,168,76,.2); color: var(--white);
+    padding: 14px 16px; font-family: 'Montserrat', sans-serif; font-size: 13px;
+    transition: border-color .3s; outline: none; resize: none;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--gold); }
+  .form-group select option { background: var(--dark3); }
+  .form-submit {
+    background: var(--gold); color: var(--black); border: none; padding: 16px;
+    font-family: 'Montserrat', sans-serif; font-size: 11px; letter-spacing: 3px; font-weight: 700;
+    cursor: pointer; transition: all .3s;
+  }
+  .form-submit:hover { background: var(--gold-light); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black); border-top: 1px solid rgba(201,168,76,.15);
+    padding: 48px 60px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo { display: flex; align-items: center; gap: 12px; }
+  .footer-logo svg { width: 36px; height: 36px; }
+  .footer-text { font-size: 11px; letter-spacing: 2px; color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 18px; }
+  .footer-copy { font-size: 11px; color: var(--gray); text-align: center; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 11px; letter-spacing: 2px; color: var(--gray); text-decoration: none; transition: color .2s; }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ── BANNER STRIP ── */
+  .banner-strip {
+    background: var(--gold); padding: 14px; overflow: hidden;
+    display: flex; align-items: center;
+  }
+  .banner-track {
+    display: flex; gap: 60px; animation: marquee 22s linear infinite; white-space: nowrap;
+  }
+  .banner-item { font-size: 11px; letter-spacing: 3px; font-weight: 700; color: var(--black); display: flex; align-items: center; gap: 14px; }
+  .banner-item::after { content: '◆'; opacity: .4; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scrollLine { 0%, 100% { opacity: .6; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(.6); } }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 18px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .contact-wrapper { grid-template-columns: 1fr; gap: 48px; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gallery-item:first-child { grid-column: span 2; grid-row: span 1; height: 240px; }
+    footer { flex-direction: column; gap: 20px; text-align: center; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- EDIT BAR -->
+<div id="edit-bar">
+  <span>✏️ EDIT MODE — Click any text to change it</span>
+  <button onclick="saveEdits()">💾 Save Changes</button>
+</div>
+<button id="edit-toggle" onclick="toggleEdit()">✏️ Edit Website</button>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <svg class="nav-logo-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="80" height="80" fill="#0A0A0A"/>
+      <text x="5" y="60" font-family="Georgia,serif" font-size="62" font-weight="400" fill="url(#g1)">D</text>
+      <text x="30" y="68" font-family="Georgia,serif" font-size="52" font-weight="400" fill="url(#g1)">C</text>
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E8C97A"/>
+          <stop offset="50%" stop-color="#C9A84C"/>
+          <stop offset="100%" stop-color="#8B6914"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div>
+      <div class="nav-logo-text" contenteditable="false">DC EXTERIOR SERVICES</div>
+      <div class="nav-logo-sub" contenteditable="false">LAWNS · WINDOWS · PRESSURE WASHING</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">SERVICES</a></li>
+    <li><a href="#gallery">GALLERY</a></li>
+    <li><a href="#reviews">REVIEWS</a></li>
+    <li><a href="#contact">CONTACT</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+
+    <!-- DC Logo SVG -->
+    <svg class="hero-monogram" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E8C97A"/>
+          <stop offset="40%" stop-color="#C9A84C"/>
+          <stop offset="100%" stop-color="#7A5C10"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- D letter -->
+      <text x="14" y="152" font-family="Georgia, serif" font-size="145" font-weight="400" fill="url(#goldGrad)" filter="url(#glow)">D</text>
+      <!-- C letter overlapping -->
+      <text x="72" y="168" font-family="Georgia, serif" font-size="122" font-weight="400" fill="url(#goldGrad)" filter="url(#glow)">C</text>
+    </svg>
+
+    <p class="hero-tagline" contenteditable="false">PROFESSIONAL EXTERIOR SERVICES</p>
+    <h1 class="hero-title" contenteditable="false">DC <span>Exterior</span><br>Services</h1>
+    <p class="hero-subtitle" contenteditable="false">LAWNS · WINDOWS · PRESSURE WASHING</p>
+    <div class="hero-divider"></div>
+    <p class="hero-desc" contenteditable="false">Premium lawn care, window cleaning, and pressure washing services. We bring luxury standards to every job — big or small.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-gold">GET A QUOTE</a>
+      <a href="#services" class="btn-outline">OUR SERVICES</a>
+    </div>
+  </div>
+  <div class="hero-scroll">SCROLL</div>
+</section>
+
+<!-- BANNER STRIP -->
+<div class="banner-strip">
+  <div class="banner-track" id="bannerTrack">
+    <span class="banner-item">LAWN MOWING</span>
+    <span class="banner-item">WINDOW CLEANING</span>
+    <span class="banner-item">PRESSURE WASHING</span>
+    <span class="banner-item">BIN CLEANING</span>
+    <span class="banner-item">DRIVEWAY WASHING</span>
+    <span class="banner-item">FREE ESTIMATES</span>
+    <span class="banner-item">LAWN MOWING</span>
+    <span class="banner-item">WINDOW CLEANING</span>
+    <span class="banner-item">PRESSURE WASHING</span>
+    <span class="banner-item">BIN CLEANING</span>
+    <span class="banner-item">DRIVEWAY WASHING</span>
+    <span class="banner-item">FREE ESTIMATES</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <p class="section-label">WHAT WE OFFER</p>
+  <h2 class="section-title">Our <span>Services</span> & Pricing</h2>
+  <div class="section-line"></div>
+
+  <div class="services-grid">
+
+    <!-- Lawn Care -->
+    <div class="service-card">
+      <span class="service-icon">🌿</span>
+      <h3 class="service-name" contenteditable="false">Lawn Care</h3>
+      <p class="service-desc" contenteditable="false">Professional lawn mowing and edging for a perfectly manicured yard. We handle properties of all sizes with care and precision.</p>
+      <div class="service-prices">
+        <div class="price-row">
+          <span class="price-label" contenteditable="false">Small Lawn</span>
+          <span class="price-amount" contenteditable="false">$40</span>
+        </div>
+        <div class="price-row">
+          <span class="price-label" contenteditable="false">Big Lawn</span>
+          <span class="price-amount" contenteditable="false">$70</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Window Cleaning -->
+    <div class="service-card">
+      <span class="service-icon">🪟</span>
+      <h3 class="service-name" contenteditable="false">Window Cleaning</h3>
+      <p class="service-desc" contenteditable="false">Crystal-clear windows, inside and out. Streak-free results using professional-grade solutions for a spotless finish every time.</p>
+      <div class="service-prices">
+        <div class="price-row">
+          <span class="price-label" contenteditable="false">Per Window</span>
+          <span class="price-amount" contenteditable="false">$10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pressure Washing -->
+    <div class="service-card">
+      <span class="service-icon">💧</span>
+      <h3 class="service-name" contenteditable="false">Pressure Washing</h3>
+      <p class="service-desc" contenteditable="false">High-powered pressure washing to blast away grime, mold, and stains from driveways, patios, and exterior surfaces.</p>
+      <div class="service-prices">
+        <div class="price-row">
+          <span class="price-label" contenteditable="false">Driveway</span>
+          <span class="price-amount" contenteditable="false">$80</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bin Cleaning -->
+    <div class="service-card">
+      <span class="service-icon">🗑️</span>
+      <h3 class="service-name" contenteditable="false">Garbage Bin Cleaning</h3>
+      <p class="service-desc" contenteditable="false">Deep-cleaned and sanitized bins to eliminate odors and bacteria. Keep your property fresh and hygienic all year round.</p>
+      <div class="service-prices">
+        <div class="price-row">
+          <span class="price-label" contenteditable="false">Per Bin</span>
+          <span class="price-amount" contenteditable="false">$10</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <p class="section-label">WHY CHOOSE US</p>
+  <h2 class="section-title">The <span>DC</span> Difference</h2>
+  <div class="section-line"></div>
+  <div class="why-grid">
+    <div class="why-item">
+      <div class="why-num">01</div>
+      <h4 class="why-title" contenteditable="false">RELIABLE & ON TIME</h4>
+      <p class="why-text" contenteditable="false">We show up when we say we will. No excuses, no delays — just dependable service you can count on.</p>
+    </div>
+    <div class="why-item">
+      <div class="why-num">02</div>
+      <h4 class="why-title" contenteditable="false">FAIR FLAT PRICING</h4>
+      <p class="why-text" contenteditable="false">No hidden fees or surprise charges. What you see is what you pay — always transparent and upfront.</p>
+    </div>
+    <div class="why-item">
+      <div class="why-num">03</div>
+      <h4 class="why-title" contenteditable="false">QUALITY GUARANTEED</h4>
+      <p class="why-text" contenteditable="false">We take pride in every job. If you're not satisfied, we'll make it right — your happiness is our standard.</p>
+    </div>
+    <div class="why-item">
+      <div class="why-num">04</div>
+      <h4 class="why-title" contenteditable="false">LOCAL & TRUSTED</h4>
+      <p class="why-text" contenteditable="false">A local business serving our community. We care about our neighbors and treat every home like our own.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding-bottom: 0;">
+  <p class="section-label">OUR WORK</p>
+  <h2 class="section-title">Before &amp; <span>After</span></h2>
+  <div class="section-line" style="margin-bottom: 40px;"></div>
+  <div class="gallery-grid">
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=900&auto=format&fit=crop" alt="Lawn care">
+      <div class="gallery-overlay"><span>LAWN CARE</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=600&auto=format&fit=crop" alt="Window cleaning">
+      <div class="gallery-overlay"><span>WINDOW CLEANING</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1568586438544-b8b4bf3a0ed5?w=600&auto=format&fit=crop" alt="Pressure washing">
+      <div class="gallery-overlay"><span>PRESSURE WASHING</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&auto=format&fit=crop" alt="Garden">
+      <div class="gallery-overlay"><span>LAWN DETAIL</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=600&auto=format&fit=crop" alt="Clean driveway">
+      <div class="gallery-overlay"><span>DRIVEWAY</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <p class="section-label">TESTIMONIALS</p>
+  <h2 class="section-title">What Our <span>Clients</span> Say</h2>
+  <div class="section-line"></div>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text" contenteditable="false">"DC Exterior transformed my yard completely. The lawn looks incredible and they finished in no time. Will definitely be booking again!"</p>
+      <span class="review-author" contenteditable="false">— SARAH M.</span>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text" contenteditable="false">"Got my driveway and all windows done in one visit. The pressure washing removed stains I thought were permanent. Absolutely worth every penny."</p>
+      <span class="review-author" contenteditable="false">— JAMES T.</span>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text" contenteditable="false">"Super professional, showed up on time and the pricing is totally fair. My bins have never been this clean. Highly recommend to anyone in the area."</p>
+      <span class="review-author" contenteditable="false">— LINDA R.</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="section-label">GET IN TOUCH</p>
+  <h2 class="section-title">Book a <span>Service</span></h2>
+  <div class="section-line"></div>
+  <div class="contact-wrapper">
+    <div class="contact-info">
+      <h3 contenteditable="false">Let's Get Your Property Looking Its Best</h3>
+      <p contenteditable="false">Ready for a cleaner, greener home exterior? Reach out today for a free quote. We respond fast and are always happy to help.</p>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div class="contact-detail">
+          <span>PHONE</span>
+          <span contenteditable="false">(555) 123-4567</span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div class="contact-detail">
+          <span>EMAIL</span>
+          <span contenteditable="false">info@dcexteriorservices.com</span>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div class="contact-detail">
+          <span>SERVICE AREA</span>
+          <span contenteditable="false">Greater Local Area & Surrounding Neighborhoods</span>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>YOUR NAME</label>
+          <input type="text" placeholder="John Smith">
+        </div>
+        <div class="form-group">
+          <label>PHONE</label>
+          <input type="tel" placeholder="(555) 000-0000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>EMAIL</label>
+        <input type="email" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>SERVICE NEEDED</label>
+        <select>
+          <option value="">Select a service...</option>
+          <option>Lawn Care – Small ($40)</option>
+          <option>Lawn Care – Big ($70)</option>
+          <option>Window Cleaning ($10/window)</option>
+          <option>Driveway Pressure Wash ($80)</option>
+          <option>Garbage Bin Cleaning ($10/bin)</option>
+          <option>Multiple Services</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>MESSAGE</label>
+        <textarea rows="4" placeholder="Tell us about your property or any special requests..."></textarea>
+      </div>
+      <button class="form-submit" onclick="handleSubmit(event)">SEND REQUEST →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <svg width="36" height="36" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="5" y="60" font-family="Georgia,serif" font-size="62" fill="url(#g2)">D</text>
+      <text x="30" y="68" font-family="Georgia,serif" font-size="52" fill="url(#g2)">C</text>
+      <defs>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E8C97A"/>
+          <stop offset="100%" stop-color="#8B6914"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <span class="footer-text" contenteditable="false">DC EXTERIOR SERVICES</span>
+  </div>
+  <p class="footer-copy" contenteditable="false">© 2025 DC Exterior Services. All rights reserved.</p>
+  <div class="footer-links">
+    <a href="#home">HOME</a>
+    <a href="#services">SERVICES</a>
+    <a href="#contact">CONTACT</a>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Edit mode
+  let editMode = false;
+  function toggleEdit() {
+    editMode = !editMode;
+    document.body.classList.toggle('edit-mode', editMode);
+    document.getElementById('edit-bar').classList.toggle('visible', editMode);
+    document.getElementById('edit-toggle').textContent = editMode ? '✅ Done Editing' : '✏️ Edit Website';
+    document.querySelectorAll('[contenteditable]').forEach(el => {
+      el.contentEditable = editMode ? 'true' : 'false';
+    });
+    // push content down when bar appears
+    document.body.style.paddingTop = editMode ? '44px' : '0';
+  }
+
+  function saveEdits() {
+    // Collect all editable content
+    const edits = {};
+    document.querySelectorAll('[contenteditable]').forEach((el, i) => {
+      edits['el_' + i] = el.innerHTML;
+    });
+    // Save to localStorage
+    localStorage.setItem('dcExteriorEdits', JSON.stringify(edits));
+    alert('✅ Changes saved! They will persist when you reopen this page.');
+  }
+
+  // Restore saved edits
+  function restoreEdits() {
+    const saved = localStorage.getItem('dcExteriorEdits');
+    if (saved) {
+      const edits = JSON.parse(saved);
+      document.querySelectorAll('[contenteditable]').forEach((el, i) => {
+        if (edits['el_' + i]) el.innerHTML = edits['el_' + i];
+      });
+    }
+  }
+  restoreEdits();
+
+  // Form submit
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target;
+    btn.textContent = '✅ REQUEST SENT!';
+    btn.style.background = '#2a7a2a';
+    btn.style.color = '#fff';
+    setTimeout(() => {
+      btn.textContent = 'SEND REQUEST →';
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 3000);
+  }
+
+  // Fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.service-card, .why-item, .review-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
